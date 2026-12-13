@@ -1,0 +1,10 @@
+// Shared signing & identifier configuration tracked in git.
+// Never commit personal Apple Team IDs or private signing settings here.
+// Copy Config/LocalSigning.example.xcconfig to Config/LocalSigning.xcconfig (gitignored)
+// to configure your own Team ID and optional bundle prefix for physical-device builds.
+FOCUS_BUNDLE_PREFIX = dev.sadhana.focus
+FOCUS_APP_GROUP_ID = group.$(FOCUS_BUNDLE_PREFIX)
+FOCUS_WATCH_APP_GROUP_ID = group.$(FOCUS_BUNDLE_PREFIX).watch
+FOCUS_ICLOUD_CONTAINER_ID = iCloud.$(FOCUS_BUNDLE_PREFIX)
+
+#include? "LocalSigning.xcconfig"

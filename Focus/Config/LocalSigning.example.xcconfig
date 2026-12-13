@@ -1,0 +1,8 @@
+// Copy this file to Focus/Config/LocalSigning.xcconfig (gitignored)
+// and fill in your own Apple Developer Team ID for hardware builds.
+//
+// DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
+//
+// Optional: override the reverse-DNS bundle, App Group, and CloudKit prefix
+// (defaults to dev.sadhana.focus in SharedSigning.xcconfig):
+// FOCUS_BUNDLE_PREFIX = com.yourname.focus
