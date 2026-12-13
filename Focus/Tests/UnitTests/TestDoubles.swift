@@ -56,7 +56,7 @@ actor TestSelectionStore: FamilySelectionStoring {
 
     init(
         summary: LocalSelectionSummary = .empty(),
-        storage: StorageLocation = .appGroup(identifier: "group.dev.sadhana.focus")
+        storage: StorageLocation = .appGroup(identifier: AppGroupContainer.appGroupIdentifier)
     ) {
         self.summary = summary
         self.summaryForNextSave = summary
@@ -113,7 +113,7 @@ actor InMemorySnapshotStore: EnforcementSnapshotStoring {
 
     func saveSnapshot(_ snapshot: EnforcementSnapshot) async throws -> StorageLocation {
         self.snapshot = snapshot
-        return .appGroup(identifier: "group.dev.sadhana.focus")
+        return .appGroup(identifier: AppGroupContainer.appGroupIdentifier)
     }
 
     func clearSnapshot() async throws { snapshot = nil }

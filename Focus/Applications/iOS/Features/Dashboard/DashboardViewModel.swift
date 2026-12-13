@@ -183,6 +183,7 @@ final class DashboardViewModel {
             }
             errorMessage = nil
             await load()
+            await onDidMutateSettings?()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -490,6 +491,7 @@ final class DashboardViewModel {
             }
             await load()
             await refreshDayPlan()
+            await onDidMutateSettings?()
             return true
         } catch {
             errorMessage = error.localizedDescription

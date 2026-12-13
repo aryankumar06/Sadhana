@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct FocusApp: App {
@@ -14,19 +15,50 @@ struct FocusApp: App {
             }
         }
         .onChange(of: scenePhase, initial: true) { _, newPhase in
-            guard newPhase == .active, !AppEnvironment.isHostingTests else { return }
-            let viewModel = environment.viewModel
-            let sessionViewModel = environment.focusSessionViewModel
-            let dashboardViewModel = environment.dashboardViewModel
-            let cloudSyncViewModel = environment.cloudSyncViewModel
-            let watchStatusViewModel = environment.watchStatusViewModel
-            Task {
-                await viewModel.onSceneBecameActive()
-                await sessionViewModel.onSceneBecameActive()
-                await dashboardViewModel.load()
-                await cloudSyncViewModel.syncNow()
-                await watchStatusViewModel.pushContextNow()
+            guard !AppEnvironment.isHostingTests else { return }
+            if newPhase == .active {
+                let viewModel = environment.viewModel
+                let sessionViewModel = environment.focusSessionViewModel
+                let dashboardViewModel = environment.dashboardViewModel
+                let cloudSyncViewModel = environment.cloudSyncViewModel
+                let watchStatusViewModel = environment.watchStatusViewModel
+                Task {
+                    await viewModel.onSceneBecameActive()
+                    await sessionViewModel.onSceneBecameActive()
+                    await dashboardViewModel.load()
+                    await dashboardViewModel.refreshBoards()
+                    await cloudSyncViewModel.syncNow()
+                    await watchStatusViewModel.pushContextNow()
+                }
+            } else if newPhase == .background {
+                let cloudSyncViewModel = environment.cloudSyncViewModel
+                Task { @MainActor in
+                    let token = BackgroundSyncTaskToken()
+                    token.begin()
+                    await cloudSyncViewModel.syncNow()
+                    token.end()
+                }
             }
         }
+    }
+}
+
+@MainActor
+private final class BackgroundSyncTaskToken {
+    private var identifier: UIBackgroundTaskIdentifier = .invalid
+
+    func begin() {
+        identifier = UIApplication.shared.beginBackgroundTask(withName: "FocusCloudSync") { [weak self] in
+            Task { @MainActor in
+                self?.end()
+            }
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        let current = identifier
+        identifier = .invalid
+        UIApplication.shared.endBackgroundTask(current)
     }
 }

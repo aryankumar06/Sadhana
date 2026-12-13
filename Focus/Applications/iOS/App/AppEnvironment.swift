@@ -73,6 +73,12 @@ final class AppEnvironment {
         )
         self.watchStatusViewModel = watchStatusVM
 
+        @MainActor
+        final class SyncBridge {
+            var sync: (@MainActor () async -> Void)?
+        }
+        let syncBridge = SyncBridge()
+
         let dashboardVM = DashboardViewModel(
             sessionRepository: sessionRepository,
             workspaceRepository: workspaceRepository,
@@ -83,6 +89,7 @@ final class AppEnvironment {
             onDidMutateSettings: {
                 _ = await watchAuthority.publishLatestContext()
                 await watchStatusVM.refresh()
+                await syncBridge.sync?()
             },
             onDidComputeSnapshot: { dashboardSnapshot, loadedSettings in
                 guard !Self.isHostingTests else { return }
@@ -110,6 +117,7 @@ final class AppEnvironment {
                 _ = await watchAuthority.publishLatestContext()
                 await watchStatusVM.refresh()
                 await weakDashboardRef?.load()
+                await syncBridge.sync?()
             }
         )
 
@@ -144,8 +152,9 @@ final class AppEnvironment {
         self.boardsHubViewModel = boardsVM
         self.lecturesViewModel = lecturesVM
         self.dsaSheetsViewModel = dsaVM
-        self.cloudSyncViewModel = CloudSyncStatusViewModel(coordinator: cloudSyncCoordinator) {
+        let cloudSyncVM = CloudSyncStatusViewModel(coordinator: cloudSyncCoordinator) {
             await dashboardVM.load()
+            await dashboardVM.refreshBoards()
             await sessionVM.load()
             await subjectsVM.load()
             await boardsVM.load()
@@ -153,6 +162,11 @@ final class AppEnvironment {
             await dsaVM.load()
             _ = await watchAuthority.publishLatestContext()
         }
+        syncBridge.sync = { [weak cloudSyncVM] in
+            guard !Self.isHostingTests else { return }
+            await cloudSyncVM?.syncNow()
+        }
+        self.cloudSyncViewModel = cloudSyncVM
         self.startupErrorMessage = startupErrorMessage
         self.resetHandler = resetHandler
     }
