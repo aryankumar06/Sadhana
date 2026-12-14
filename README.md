@@ -1,4 +1,4 @@
-# Sadhana (Focus)
+# Focus
 
 A local-first native Apple study workspace, distraction blocker, and Apple Watch companion built with Swift 6, SwiftUI, SwiftData, and private CloudKit synchronization.
 
